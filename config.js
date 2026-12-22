@@ -9,5 +9,5 @@ window.APP_CONFIG = {
   SURVEY_FORM_URL: 'https://docs.google.com/forms/d/e/1FAIpQLSceP9rBZl02umGu5tcmQW0ixLd0e7HUTT2oMRH1E-mQSfCKPw/viewform?usp=dialog',
 
   // 対応完了・取消後に表示する学校ホームページのURL（空欄 '' にするとボタン非表示）
-  SCHOOL_HP_URL: ''
+  SCHOOL_HP_URL: 'https://kobenoda-h.ed.jp/'
 };
