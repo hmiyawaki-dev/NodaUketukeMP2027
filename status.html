@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>待合状況の確認 | 神戸野田高校 個別相談</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="./config.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans">
+
+  <!-- ヘッダー -->
+  <header class="bg-indigo-900 text-white px-4 py-4 shadow">
+    <div class="max-w-lg mx-auto flex justify-between items-center">
+      <div>
+        <div class="text-xs text-indigo-200 font-bold">神戸野田高校</div>
+        <h1 class="text-lg font-bold">個別相談 待合確認</h1>
+      </div>
+      <button id="logoutBtn" onclick="logout()" class="hidden text-xs bg-indigo-800 hover:bg-indigo-700 px-3 py-1.5 rounded-lg">
+        ログアウト
+      </button>
+    </div>
+  </header>
+
+  <main class="max-w-lg mx-auto p-4 pb-12">
+
+    <!-- ログイン画面 -->
+    <section id="loginSection" class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 mt-4">
+      <h2 class="text-lg font-bold text-slate-800 mb-2">受付情報の確認</h2>
+      <p class="text-sm text-slate-500 mb-6">
+        受付完了メールに記載されている<strong>受付番号</strong>と、ご登録の<strong>メールアドレス</strong>を入力してください。
+      </p>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">受付番号</label>
+          <input
+            type="text"
+            inputmode="numeric"
+            id="numberInput"
+            placeholder="例：12"
+            required
+            class="w-full p-3.5 border border-slate-300 rounded-xl text-lg font-mono focus:ring-2 focus:ring-indigo-500 outline-none"
+          />
+        </div>
+        <div>
+          <label class="block text-sm font-bold text-slate-700 mb-1">メールアドレス</label>
+          <input
+            type="email"
+            id="emailInput"
+            placeholder="example@email.com"
+            required
+            class="w-full p-3.5 border border-slate-300 rounded-xl text-base focus:ring-2 focus:ring-indigo-500 outline-none"
+          />
+        </div>
+        <p id="loginError" class="text-sm text-rose-600 font-bold hidden"></p>
+        <button
+          type="submit"
+          id="loginBtn"
+          class="w-full py-3.5 bg-indigo-700 hover:bg-indigo-800 text-white font-bold rounded-xl shadow transition"
+        >
+          状況を確認する
+        </button>
+      </form>
+    </section>
+
+    <!-- 待機中・呼出中・対応中 画面 -->
+    <section id="activeStatusSection" class="hidden space-y-5 mt-2">
+      <!-- 自分の受付番号 -->
+      <div class="bg-white rounded-2xl shadow-md border border-slate-200 p-6 text-center">
+        <div class="text-xs font-bold text-slate-400 tracking-wider">あなたの受付番号</div>
+        <div class="text-6xl font-black font-mono text-indigo-900 my-2">
+          <span id="myNumber">-</span><span class="text-2xl ml-1 font-sans">番</span>
+        </div>
+
+        <!-- 状態別メッセージ -->
+        <div id="statusBanner" class="mt-4"></div>
+      </div>
+
+      <!-- 呼出し状況・待ち組数（待機中・呼出中に表示） -->
+      <div id="queueInfoBox" class="space-y-4">
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 text-center">
+            <div class="text-xs font-bold text-slate-500 mb-1">最新の呼出番号</div>
+            <div id="latestCalled" class="text-4xl font-black font-mono text-amber-600">-</div>
+          </div>
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 text-center">
+            <div class="text-xs font-bold text-slate-500 mb-1">あなたの前の待ち組数</div>
+            <div id="aheadCount" class="text-4xl font-black font-mono text-indigo-900">-</div>
+          </div>
+        </div>
+
+        <!-- 呼出し済み番号一覧 -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5">
+          <div class="text-xs font-bold text-slate-500 mb-3">現在お呼び出し中の番号</div>
+          <div id="calledList" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <!-- 事前回答アンケート案内 -->
+        <div id="surveyLinkBox" class="bg-indigo-50 rounded-2xl border border-indigo-200 p-5">
+          <div class="font-bold text-indigo-950 mb-1">事前アンケートのお願い</div>
+          <p class="text-xs text-indigo-900/80 leading-relaxed mb-4">
+            スムーズな個別相談のため、お待ちの間に事前アンケートへのご回答にご協力ください。<br />
+            ※すでにご回答済みの場合は不要です。
+          </p>
+          <a
+            id="surveyLinkBtn"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="block w-full py-3 bg-indigo-700 hover:bg-indigo-800 text-white text-center font-bold rounded-xl shadow transition"
+          >
+            事前アンケートに回答する
+          </a>
+        </div>
+      </div>
+
+      <!-- 手動更新 ＆ 受付取消 -->
+      <div class="space-y-3 pt-2">
+        <button onclick="fetchStatus(true)" class="w-full py-3 bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 font-bold rounded-xl shadow-xs transition">
+          最新の状態に更新する
+        </button>
+        <p id="lastUpdated" class="text-center text-xs text-slate-400">30秒ごとに自動更新されます</p>
+
+        <div id="cancelBtnWrapper" class="pt-4 border-t border-slate-200">
+          <button onclick="openCancelModal()" class="w-full py-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl transition text-sm">
+            受付を取り消す
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 完了・取消済み画面 -->
+    <section id="finishedSection" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 p-8 mt-8 text-center">
+      <div class="w-16 h-16 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-5 text-3xl font-bold">
+        ✓
+      </div>
+      <h2 class="text-2xl font-bold text-slate-800 mb-6">ご相談ありがとうございました。</h2>
+      <div id="schoolHpWrapper" class="hidden mb-6">
+        <a
+          id="schoolHpLink"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-block w-full py-3.5 bg-indigo-700 hover:bg-indigo-800 text-white font-bold rounded-xl shadow transition"
+        >
+          学校ホームページへ
+        </a>
+      </div>
+      <button onclick="logout()" class="text-xs text-slate-400 hover:text-slate-600 underline">
+        別の受付番号で確認する
+      </button>
+    </section>
+
+  </main>
+
+  <!-- 受付取消 確認モーダル -->
+  <div id="cancelModal" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6">
+      <h3 class="text-xl font-bold text-rose-700 mb-3">受付取消の確認</h3>
+      <p class="text-slate-600 text-sm leading-relaxed mb-6">
+        本当に受付を取り消しますか？<br />
+        取り消し後に再度ご相談を希望される場合は、あらためて受付フォームから登録が必要になります。
+      </p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeCancelModal()" class="px-4 py-2.5 text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl font-bold text-sm">
+          戻る
+        </button>
+        <button id="confirmCancelBtn" onclick="executeCancel()" class="px-5 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-sm shadow">
+          取り消す
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_URL = window.APP_CONFIG.GAS_API_URL;
+    const SURVEY_URL = window.APP_CONFIG.SURVEY_FORM_URL;
+    const SCHOOL_HP_URL = window.APP_CONFIG.SCHOOL_HP_URL;
+    const STORAGE_KEY_LOGIN = 'noda_customer_login';
+
+    let currentLogin = null;
+    let pollingTimer = null;
+
+    // 全角数字を半角へ変換
+    function toHalfWidthNumber(str) {
+      return String(str || '')
+        .replace(/[０-９]/g, s => String.fromCharCode(s.charCodeAt(0) - 0xFEE0))
+        .replace(/[^0-9]/g, '');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (SURVEY_URL) {
+        document.getElementById('surveyLinkBtn').href = SURVEY_URL;
+      } else {
+        document.getElementById('surveyLinkBox').classList.add('hidden');
+      }
+
+      if (SCHOOL_HP_URL) {
+        document.getElementById('schoolHpLink').href = SCHOOL_HP_URL;
+        document.getElementById('schoolHpWrapper').classList.remove('hidden');
+      }
+
+      const saved = localStorage.getItem(STORAGE_KEY_LOGIN);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (parsed.number && parsed.email) {
+            currentLogin = parsed;
+            fetchStatus(true, true);
+          }
+        } catch (e) {
+          localStorage.removeItem(STORAGE_KEY_LOGIN);
+        }
+      }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const num = toHalfWidthNumber(document.getElementById('numberInput').value);
+      const email = document.getElementById('emailInput').value.trim();
+      const errEl = document.getElementById('loginError');
+      const btn = document.getElementById('loginBtn');
+
+      if (!num || !email) {
+        errEl.textContent = '受付番号（数字）とメールアドレスを入力してください。';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      errEl.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = '確認中...';
+
+      currentLogin = { number: num, email: email };
+      const ok = await fetchStatus(true, false);
+
+      btn.disabled = false;
+      btn.textContent = '状況を確認する';
+
+      if (ok) {
+        localStorage.setItem(STORAGE_KEY_LOGIN, JSON.stringify(currentLogin));
+      } else {
+        currentLogin = null;
+      }
+    });
+
+    async function fetchStatus(isManual, isAutoLogin = false) {
+      if (!currentLogin) return false;
+      const errEl = document.getElementById('loginError');
+
+      try {
+        const url = `${API_URL}?action=getStatus&number=${encodeURIComponent(currentLogin.number)}&email=${encodeURIComponent(currentLogin.email)}&t=${Date.now()}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.status !== 'success') {
+          if (isAutoLogin) {
+            logout();
+          } else {
+            errEl.textContent = data.message || '一致する受付が見つかりませんでした。';
+            errEl.classList.remove('hidden');
+          }
+          return false;
+        }
+
+        renderStatus(data);
+
+        // 完了・取消でなければ30秒ごとの自動更新を開始
+        const st = data.ticket.status;
+        if (st === 'completed' || st === 'cancelled') {
+          if (pollingTimer) clearInterval(pollingTimer);
+        } else if (!pollingTimer) {
+          pollingTimer = setInterval(() => fetchStatus(false), 30000);
+        }
+
+        return true;
+      } catch (err) {
+        if (!isAutoLogin) {
+          errEl.textContent = '通信エラーが発生しました。時間をおいてお試しください。';
+          errEl.classList.remove('hidden');
+        }
+        return false;
+      }
+    }
+
+    function renderStatus(data) {
+      const { ticket, aheadCount, latestCalledNumber, calledNumbers } = data;
+      const st = ticket.status;
+
+      document.getElementById('loginSection').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
+
+      // 完了・取消済みの場合は「ご相談ありがとうございました。」のみ表示
+      if (st === 'completed' || st === 'cancelled') {
+        document.getElementById('activeStatusSection').classList.add('hidden');
+        document.getElementById('finishedSection').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('finishedSection').classList.add('hidden');
+      document.getElementById('activeStatusSection').classList.remove('hidden');
+      document.getElementById('myNumber').textContent = ticket.number;
+
+      const banner = document.getElementById('statusBanner');
+      const queueBox = document.getElementById('queueInfoBox');
+      const cancelWrapper = document.getElementById('cancelBtnWrapper');
+
+      if (st === 'called') {
+        banner.innerHTML = `
+          <div class="bg-amber-400 text-amber-950 font-bold rounded-xl p-4 shadow-md border-2 border-amber-500 text-base leading-relaxed">
+            呼出し中です。<br />待合場所にご参集ください。
+          </div>
+        `;
+        queueBox.classList.remove('hidden');
+        cancelWrapper.classList.remove('hidden');
+      } else if (st === 'consulting') {
+        banner.innerHTML = `
+          <div class="bg-emerald-100 text-emerald-900 font-bold rounded-xl p-4 border border-emerald-300 text-base">
+            ただいま相談対応中です。
+          </div>
+        `;
+        queueBox.classList.add('hidden');
+        cancelWrapper.classList.add('hidden');
+      } else {
+        banner.innerHTML = `
+          <div class="bg-indigo-50 text-indigo-900 font-bold rounded-xl p-3 border border-indigo-100 text-sm">
+            現在お待ちいただいております（順番になりましたらメールでお知らせします）
+          </div>
+        `;
+        queueBox.classList.remove('hidden');
+        cancelWrapper.classList.remove('hidden');
+      }
+
+      document.getElementById('latestCalled').textContent = latestCalledNumber !== null ? `${latestCalledNumber}` : '-';
+      document.getElementById('aheadCount').textContent = st === 'called' ? '0組' : `${aheadCount}組`;
+
+      const calledListEl = document.getElementById('calledList');
+      if (!calledNumbers || calledNumbers.length === 0) {
+        calledListEl.innerHTML = '<span class="text-sm text-slate-400">現在呼出し中の番号はありません</span>';
+      } else {
+        calledListEl.innerHTML = calledNumbers.map((num, idx) => `
+          <span class="font-mono font-bold px-3 py-1 rounded-lg text-lg ${idx === 0 ? 'bg-amber-400 text-amber-950' : 'bg-slate-100 text-indigo-900'}">
+            ${num}
+          </span>
+        `).join('');
+      }
+
+      const now = new Date();
+      document.getElementById('lastUpdated').textContent =
+        `最終更新 ${now.getHours()}:${String(now.getMinutes()).padStart(2, '0')}（30秒ごとに自動更新）`;
+    }
+
+    // --- 受付取消 ---
+    function openCancelModal() {
+      document.getElementById('cancelModal').classList.remove('hidden');
+    }
+
+    function closeCancelModal() {
+      document.getElementById('cancelModal').classList.add('hidden');
+    }
+
+    async function executeCancel() {
+      if (!currentLogin) return;
+      const btn = document.getElementById('confirmCancelBtn');
+      btn.disabled = true;
+      btn.textContent = '処理中...';
+
+      try {
+        const res = await fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'cancelByCustomer',
+            number: currentLogin.number,
+            email: currentLogin.email
+          })
+        });
+        const data = await res.json();
+        closeCancelModal();
+
+        if (data.status === 'success') {
+          await fetchStatus(true);
+        } else {
+          alert(data.message || '取り消しに失敗しました。');
+        }
+      } catch (err) {
+        alert('通信エラーが発生しました。');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '取り消す';
+      }
+    }
+
+    function logout() {
+      localStorage.removeItem(STORAGE_KEY_LOGIN);
+      currentLogin = null;
+      if (pollingTimer) {
+        clearInterval(pollingTimer);
+        pollingTimer = null;
+      }
+      document.getElementById('activeStatusSection').classList.add('hidden');
+      document.getElementById('finishedSection').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('loginSection').classList.remove('hidden');
+      document.getElementById('numberInput').value = '';
+      document.getElementById('emailInput').value = '';
+    }
+  </script>
+</body>
+</html>
