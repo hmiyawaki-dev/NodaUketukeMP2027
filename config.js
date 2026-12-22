@@ -3,7 +3,7 @@
 // ==========================================
 window.APP_CONFIG = {
   // GASを「ウェブアプリ」としてデプロイしたURL
-  GAS_API_URL: 'https://script.google.com/a/macros/kobenoda-h.ed.jp/s/AKfycbwE1G2bebnK3-gdJF0Bo4gwMNqEtYZX9KBLtezx3eMKAdPsNlq2ma5x1OwQTj5UgSdrDQ/exec',
+  GAS_API_URL: 'https://script.google.com/a/macros/kobenoda-h.ed.jp/s/AKfycbxWPj5kzD-V28X1TPpGSKp-3QCprLmjgZYEYJQ-Lc9I5Z7OGkDxUgAYzfjs0sPIMkXBhQ/exec',
 
   // 事前回答アンケート（Googleフォーム）のURL
   SURVEY_FORM_URL: 'https://docs.google.com/forms/d/e/1FAIpQLSceP9rBZl02umGu5tcmQW0ixLd0e7HUTT2oMRH1E-mQSfCKPw/viewform?usp=dialog',
