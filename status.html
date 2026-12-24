@@ -215,6 +215,18 @@
       return `${base}${sep}${params.toString()}`;
     }
 
+    function buildSurveyFormUrl(email) {
+      const base = CFG.SURVEY_FORM_URL || '#';
+      if (!base || base === '#') return '#';
+      const key = CFG.SURVEY_ENTRY_EMAIL || '';
+      if (!email || !key || key.includes('000000')) return base;
+      const params = new URLSearchParams();
+      params.set('usp', 'pp_url');
+      params.set(key, email);
+      const sep = base.includes('?') ? '&' : '?';
+      return `${base}${sep}${params.toString()}`;
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       if (CFG.SURVEY_FORM_URL) {
         document.getElementById('surveyLinkBtn').href = CFG.SURVEY_FORM_URL;
@@ -386,6 +398,10 @@
 
       // 取消フォームリンクをセット
       document.getElementById('cancelFormLink').href = buildCancelFormUrl(currentLogin.number, currentLogin.email);
+      // 事前アンケートリンクをセット（メールアドレスを事前入力）
+      if (CFG.SURVEY_FORM_URL) {
+        document.getElementById('surveyLinkBtn').href = buildSurveyFormUrl(currentLogin.email);
+      }
 
       const now = new Date();
       document.getElementById('lastUpdated').textContent =
