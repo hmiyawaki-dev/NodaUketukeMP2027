@@ -3,13 +3,13 @@
 // ==========================================
 window.APP_CONFIG = {
   // Firebase Realtime Database のURL（末尾スラッシュなし）
-  FIREBASE_DB_URL: 'https://あなたのプロジェクトID-default-rtdb.asia-southeast1.firebasedatabase.app',
+  FIREBASE_DB_URL: 'https://uketuke2027-default-rtdb.asia-southeast1.firebasedatabase.app',
 
   // GASの Code.gs に設定した HASH_SALT と完全に同じ文字列
-  HASH_SALT: 'noda-consultation-2026-salt',
+  HASH_SALT: 'noda-consultation-2027-salt',
 
   // 事前回答アンケート（Googleフォーム）の回答者用URL
-  SURVEY_FORM_URL: 'https://docs.google.com/forms/d/e/ここにフォームID/viewform',
+  SURVEY_FORM_URL: 'https://docs.google.com/forms/d/e/1FAIpQLSceP9rBZl02umGu5tcmQW0ixLd0e7HUTT2oMRH1E-mQSfCKPw/viewform?usp=dialog',
 
   // 受付取消（Googleフォーム）の設定
   // フォームの「事前入力したURLを取得」で確認したURLと各entry番号を記入
