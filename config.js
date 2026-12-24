@@ -10,6 +10,7 @@ window.APP_CONFIG = {
 
   // 事前回答アンケート（Googleフォーム）の回答者用URL
   SURVEY_FORM_URL: 'https://docs.google.com/forms/d/e/1FAIpQLSceP9rBZl02umGu5tcmQW0ixLd0e7HUTT2oMRH1E-mQSfCKPw/viewform?usp=dialog',
+  SURVEY_ENTRY_EMAIL: 'entry.598013838', // 確認した値（標準収集なら 'emailAddress'）
 
   // 受付取消（Googleフォーム）の設定
   // フォームの「事前入力したURLを取得」で確認したURLと各entry番号を記入
