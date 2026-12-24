@@ -14,8 +14,8 @@ window.APP_CONFIG = {
   // 受付取消（Googleフォーム）の設定
   // フォームの「事前入力したURLを取得」で確認したURLと各entry番号を記入
   CANCEL_FORM_URL: 'https://docs.google.com/forms/d/e/1FAIpQLSes-gfDMbTzGOoVJ__7YckoGfSSqSSIHRO5InrTvRE1PIIF1Q/viewform?usp=preview',
-  CANCEL_ENTRY_EMAIL:  'entry.000000000', // メールアドレス欄のentry番号（未設定なら空欄 '' でも可）
-  CANCEL_ENTRY_NUMBER: 'entry.111111111', // 受付番号欄のentry番号（未設定なら空欄 '' でも可）
+  CANCEL_ENTRY_EMAIL:  'entry.1823421000', // メールアドレス欄のentry番号（未設定なら空欄 '' でも可）
+  CANCEL_ENTRY_NUMBER: 'entry.1852114827', // 受付番号欄のentry番号（未設定なら空欄 '' でも可）
 
   // 相談完了・取消後に表示する学校ホームページのURL（空欄 '' にするとボタン非表示）
   SCHOOL_HP_URL: 'https://kobenoda-h.ed.jp/'
